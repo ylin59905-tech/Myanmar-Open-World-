@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>«ရွှေမြန်မာ» Admin Panel</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: system-ui, "Noto Sans Myanmar", "Myanmar Text", sans-serif;
+    background: #12101e; color: #f2ead8; min-height: 100dvh;
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px; background: rgba(24,20,44,.95);
+    border-bottom: 1px solid #3a3260;
+  }
+  header h1 { font-size: 19px; flex: 1; }
+  header h1 span { color: #ffd97a; }
+  button {
+    font: inherit; cursor: pointer; border: none; border-radius: 10px;
+    padding: 9px 14px; font-weight: 700;
+  }
+  .goldBtn { background: linear-gradient(135deg, #f0a500, #e07b00); color: #fff; width: 100%; padding: 13px; font-size: 16px; }
+  .ghostBtn { background: #2a2450; color: #cfc6f5; }
+  main { max-width: 1080px; margin: 0 auto; padding: 16px; }
+  .hidden { display: none !important; }
+  .loginCard {
+    max-width: 420px; margin: 8dvh auto; background: #1e1a38;
+    border: 1px solid #3a3260; border-radius: 20px; padding: 28px 24px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.5);
+  }
+  .loginCard h2 { text-align: center; margin-bottom: 6px; }
+  .loginCard p { text-align: center; color: #a99fd0; font-size: 14px; margin-bottom: 18px; line-height: 1.6; }
+  label { display: block; font-size: 14px; font-weight: 700; color: #cfc6f5; margin: 14px 0 6px; }
+  input {
+    width: 100%; padding: 13px 14px; font-size: 16px; color: #fff;
+    background: #141126; border: 2px solid #3a3260; border-radius: 12px; outline: none;
+  }
+  input:focus { border-color: #f0a500; }
+  .msg { min-height: 22px; font-size: 14px; text-align: center; margin-top: 12px; color: #ff9a8a; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat {
+    background: #1e1a38; border: 1px solid #3a3260; border-radius: 16px; padding: 16px;
+  }
+  .stat .num { font-size: 30px; font-weight: 900; color: #ffd97a; }
+  .stat .label { color: #a99fd0; font-size: 13px; margin-top: 2px; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 860px) { .grid { grid-template-columns: 1.4fr 1fr; } }
+  section {
+    background: #1e1a38; border: 1px solid #3a3260; border-radius: 16px; padding: 16px;
+  }
+  section h2 { font-size: 17px; margin-bottom: 12px; }
+  .playerRow {
+    display: flex; gap: 12px; align-items: center; width: 100%;
+    background: #262052; color: inherit; text-align: left;
+    border-radius: 14px; padding: 11px 12px; margin-bottom: 9px; font-weight: 400;
+  }
+  .playerRow img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: #f0a500; flex: none; }
+  .playerRow .who { flex: 1; min-width: 0; }
+  .playerRow .name { font-weight: 800; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .playerRow .sub { color: #a99fd0; font-size: 12.5px; line-height: 1.5; word-break: break-all; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: #555; flex: none; }
+  .dot.on { background: #2ecc71; box-shadow: 0 0 8px #2ecc71; }
+  .event { padding: 8px 0; border-bottom: 1px solid #2c2660; font-size: 14px; line-height: 1.55; }
+  .event:last-child { border-bottom: none; }
+  .event .time { color: #8f85c4; font-size: 12px; }
+  .board { margin-bottom: 14px; }
+  .board h3 { font-size: 14px; color: #ffd97a; margin-bottom: 6px; }
+  .boardRow { display: flex; justify-content: space-between; padding: 4px 0; font-size: 14px; }
+  .detailHead { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .detailHead img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: #f0a500; }
+  .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 9px; margin-bottom: 14px; }
+  .kv div { background: #262052; border-radius: 11px; padding: 9px 11px; font-size: 13px; color: #a99fd0; }
+  .kv b { display: block; color: #fff; font-size: 16px; margin-top: 2px; word-break: break-all; }
+  .search { margin-bottom: 12px; }
+  .empty { color: #8f85c4; padding: 14px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛕 <span>ရွှေမြန်မာ</span> Admin Panel</h1>
+  <button id="refreshBtn" class="ghostBtn hidden">↻ ပြန်ကြည့်</button>
+  <button id="logoutBtn" class="ghostBtn hidden">ထွက်မယ်</button>
+</header>
+
+<main>
+  <div id="loginCard" class="loginCard hidden">
+    <h2>👀 စောင့်ကြည့်သူ ဝင်ပေါက်</h2>
+    <p>Admin Gmail နဲ့ ဝင်ပါ။<br>OTP ကုဒ်ကို Gmail ထဲ ပို့ပေးပါမယ်။</p>
+    <div id="emailStep">
+      <label for="emailInput">Gmail လိပ်စာ</label>
+      <input id="emailInput" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com">
+      <div style="height:14px"></div>
+      <button id="sendCodeBtn" class="goldBtn">ကုဒ်ပို့မယ်</button>
+    </div>
+    <div id="codeStep" class="hidden">
+      <label for="codeInput">OTP ကုဒ် (၆ လုံး)</label>
+      <input id="codeInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"
+        style="text-align:center;letter-spacing:8px;font-size:24px;font-weight:800">
+      <div style="height:14px"></div>
+      <button id="verifyBtn" class="goldBtn">ဝင်မယ်</button>
+    </div>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="stats">
+      <div class="stat"><div class="num" id="statAccounts">–</div><div class="label">အကောင့်စုစုပေါင်း</div></div>
+      <div class="stat"><div class="num" id="statOnline">–</div><div class="label">ခုဝင်နေသူ</div></div>
+      <div class="stat"><div class="num" id="statClock">–</div><div class="label" id="statDay">ဂိမ်းထဲအချိန်</div></div>
+      <div class="stat"><div class="num" id="statEvents">–</div><div class="label">ဖြစ်ရပ်မှတ်တမ်း (နောက်ဆုံး)</div></div>
+    </div>
+
+    <div id="detailSection" class="hidden" style="margin-bottom:16px">
+      <section>
+        <button id="backBtn" class="ghostBtn" style="margin-bottom:12px">← ကစားသူစာရင်းသို့</button>
+        <div id="detailBody"></div>
+      </section>
+    </div>
+
+    <div class="grid" id="overviewGrid">
+      <section>
+        <h2>👥 ကစားသူများ</h2>
+        <input id="searchInput" class="search" type="search" placeholder="နာမည် / Gmail ရှာမယ်…">
+        <div id="playerList"></div>
+      </section>
+      <div>
+        <section style="margin-bottom:16px">
+          <h2>🏆 ထိပ်တန်းများ</h2>
+          <div id="boards"></div>
+        </section>
+        <section>
+          <h2>📰 နောက်ဆုံးဖြစ်ရပ်များ</h2>
+          <div id="recentEvents"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+let token = localStorage.getItem('sm_admin_token') || '';
+let players = [];
+let detailPlayerId = null;
+
+function esc(text) {
+  return String(text == null ? '' : text)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+function fmtTime(ts) {
+  return new Date(ts).toLocaleString('my-MM', { hour12: false });
+}
+function fmtDuration(sec) {
+  sec = Math.round(sec || 0);
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  if (h) return h + ' နာရီ ' + m + ' မိနစ်';
+  if (m) return m + ' မိနစ်';
+  return sec + ' စက္ကန့်';
+}
+function avatarSrc(player) {
+  if (player.photo) return player.photo;
+  return 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="92" height="92">' +
+    '<rect width="92" height="92" fill="#f0a500"/>' +
+    '<text x="46" y="62" font-size="46" text-anchor="middle" fill="#5a3a00" font-family="sans-serif" font-weight="bold">' +
+    esc(String(player.name || 'P').slice(0, 1).toUpperCase()) + '</text></svg>');
+}
+const EVENT_LABELS = {
+  login: '🚪 ဝင်လာတယ်',
+  logout: '👋 ထွက်သွားတယ်',
+  kill: '☠️ သတ်လိုက်တယ်',
+  death: '💀 သေသွားတယ်',
+  kill_enemy: '👹 ညသတ္တဝါ သတ်တယ်',
+  loot: '🎒 ပစ္စည်းကောက်တယ်',
+  purchase: '🛒 ဝယ်တယ်',
+  eat: '🍽️ စားတယ်',
+  give_currency: '💰 ကျပ်ပေးတယ်',
+  give_food: '🎁 အစားပေးတယ်',
+  levelup: '⭐ Level တက်တယ်',
+  chat: '💬 စကားပြောတယ်',
+  respawn: '🔄 ပြန်ရှင်လာတယ်',
+};
+function describeEvent(event) {
+  const label = EVENT_LABELS[event.type] || event.type;
+  const d = event.detail || {};
+  let text = '<b>' + esc(event.actorName || '?') + '</b> ' + label;
+  if (event.targetName) text += ' → <b>' + esc(event.targetName) + '</b>';
+  const bits = [];
+  if (d.text) bits.push('“' + esc(d.text) + '”');
+  if (d.item) bits.push(esc(d.item));
+  if (d.price != null) bits.push(d.price + ' ကျပ်');
+  if (d.amount != null) bits.push(d.amount + ' ကျပ်');
+  if (d.reward != null) bits.push('+' + d.reward + ' ကျပ်');
+  if (d.currency != null && event.type === 'loot') bits.push(d.currency + ' ကျပ်');
+  if (d.droppedCurrency != null && d.droppedCurrency > 0) bits.push(d.droppedCurrency + ' ကျပ် ကျန်ရစ်ခဲ့');
+  if (d.level != null) bits.push('Lv ' + d.level);
+  if (d.area) bits.push('📍 ' + esc(d.area));
+  if (bits.length) text += ' <span style="color:#a99fd0">(' + bits.join(' · ') + ')</span>';
+  return text;
+}
+function renderEvents(events, container) {
+  if (!events.length) {
+    container.innerHTML = '<div class="empty">မှတ်တမ်း မရှိသေးဘူး။</div>';
+    return;
+  }
+  container.innerHTML = events.map((event) =>
+    '<div class="event">' + describeEvent(event) +
+    '<div class="time">' + esc(fmtTime(event.ts)) + '</div></div>').join('');
+}
+
+async function api(path) {
+  const res = await fetch(path, { headers: { Authorization: 'Bearer ' + token } });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) { showLogin('ပြန်ဝင်ပါ။'); throw new Error('unauthorized'); }
+  if (res.status === 403) {
+    showLogin('ဒီ Gmail က Admin မဟုတ်ပါ။ ADMIN_EMAILS ထဲမှာ ထည့်ထားတဲ့ Gmail နဲ့ ဝင်ပါ။');
+    throw new Error('not_admin');
+  }
+  return data;
+}
+function showLogin(message) {
+  token = '';
+  localStorage.removeItem('sm_admin_token');
+  $('panel').classList.add('hidden');
+  $('loginCard').classList.remove('hidden');
+  $('refreshBtn').classList.add('hidden');
+  $('logoutBtn').classList.add('hidden');
+  if (message) $('loginMsg').textContent = message;
+}
+function showPanel() {
+  $('loginCard').classList.add('hidden');
+  $('panel').classList.remove('hidden');
+  $('refreshBtn').classList.remove('hidden');
+  $('logoutBtn').classList.remove('hidden');
+}
+
+async function loadAll() {
+  const [overview, playerData] = await Promise.all([
+    api('/api/admin/overview'),
+    api('/api/admin/players'),
+  ]);
+  showPanel();
+  players = playerData.players;
+  $('statAccounts').textContent = overview.totalAccounts;
+  $('statOnline').textContent = overview.onlineNow;
+  const clock = overview.clock;
+  const hh = Math.floor(clock.hour);
+  const mm = Math.floor((clock.hour - hh) * 60);
+  $('statClock').textContent = (clock.isNight ? '🌙 ' : '☀️ ') +
+    String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  $('statDay').textContent = 'ဂိမ်းထဲအချိန် · Day ' + clock.day;
+  $('statEvents').textContent = overview.recentEvents.length;
+  renderPlayers();
+  const boardDefs = [
+    ['level', '⭐ Level အမြင့်ဆုံး', (v) => 'Lv ' + v],
+    ['kills', '☠️ အသတ်အများဆုံး', (v) => v + ' ကြိမ်'],
+    ['currency', '💰 အချမ်းသာဆုံး', (v) => v + ' ကျပ်'],
+  ];
+  $('boards').innerHTML = boardDefs.map(([key, title, fmt]) =>
+    '<div class="board"><h3>' + title + '</h3>' +
+    (overview.leaderboards[key].length
+      ? overview.leaderboards[key].map((row, i) =>
+          '<div class="boardRow"><span>' + (i + 1) + '. ' + esc(row.name) + '</span><b>' +
+          esc(fmt(row.value)) + '</b></div>').join('')
+      : '<div class="empty">မရှိသေး</div>') +
+    '</div>').join('');
+  renderEvents(overview.recentEvents, $('recentEvents'));
+  if (detailPlayerId) loadDetail(detailPlayerId, true);
+}
+function renderPlayers() {
+  const query = $('searchInput').value.trim().toLowerCase();
+  const list = players.filter((p) =>
+    !query || p.name.toLowerCase().includes(query) || p.email.toLowerCase().includes(query));
+  $('playerList').innerHTML = list.length ? '' : '<div class="empty">ကစားသူ မရှိသေးဘူး။</div>';
+  for (const player of list) {
+    const row = document.createElement('button');
+    row.className = 'playerRow';
+    row.innerHTML =
+      '<img alt="">' +
+      '<div class="who"><div class="name"></div><div class="sub"></div></div>' +
+      '<span class="dot' + (player.online ? ' on' : '') + '"></span>';
+    row.querySelector('img').src = avatarSrc(player);
+    row.querySelector('.name').textContent = player.name + ' · Lv ' + player.level;
+    row.querySelector('.sub').textContent =
+      player.email + ' · 💰 ' + player.currency + ' · ' + player.weaponName +
+      (player.online ? ' · 📍 ' + (player.area || '') : ' · offline');
+    row.addEventListener('click', () => loadDetail(player.id));
+    $('playerList').appendChild(row);
+  }
+}
+async function loadDetail(playerId, keepScroll) {
+  detailPlayerId = playerId;
+  const data = await api('/api/admin/player/' + encodeURIComponent(playerId));
+  const p = data.player;
+  $('detailSection').classList.remove('hidden');
+  $('overviewGrid').classList.add('hidden');
+  const foodText = Object.entries(p.food || {})
+    .filter(([, count]) => count > 0)
+    .map(([item, count]) => item + ' ×' + count).join(', ') || 'မရှိ';
+  $('detailBody').innerHTML =
+    '<div class="detailHead"><img alt=""><div>' +
+    '<div style="font-size:22px;font-weight:900">' + esc(p.name) + '</div>' +
+    '<div style="color:#a99fd0">' + esc(p.email) + ' · ' +
+    (p.online ? '🟢 ခုဝင်နေတယ်' : '⚪ offline') + '</div></div></div>' +
+    '<div class="kv">' +
+    '<div>Level<b>' + p.level + '</b></div>' +
+    '<div>ရှင်သန်ခဲ့တဲ့နေ့<b>' + p.daysSurvived + ' ရက်</b></div>' +
+    '<div>ကျပ်<b>' + p.currency + '</b></div>' +
+    '<div>လက်နက်<b>' + esc(p.weaponName) + '</b></div>' +
+    '<div>အသက် / ဆာလောင်မှု<b>' + p.health + ' / ' + p.hunger + '</b></div>' +
+    '<div>သတ် / သေ<b>' + p.kills + ' / ' + p.deaths + '</b></div>' +
+    '<div>ညသတ္တဝါ သတ်<b>' + p.enemyKills + ' ကောင်</b></div>' +
+    '<div>နေရာ<b>' + esc(p.area || '–') +
+      (p.position ? ' (' + p.position.x + ', ' + p.position.z + ')' : '') + '</b></div>' +
+    '<div>အိတ်ထဲ အစားအစာ<b>' + esc(foodText) + '</b></div>' +
+    '<div>ကစားချိန် စုစုပေါင်း<b>' + esc(fmtDuration(p.playtimeSec)) + '</b></div>' +
+    '<div>အကောင့်ဖွင့်ရက်<b>' + esc(fmtTime(p.createdAt)) + '</b></div>' +
+    '<div>နောက်ဆုံးမြင်ရချိန်<b>' + esc(fmtTime(p.lastSeenAt)) + '</b></div>' +
+    '</div>' +
+    '<h2 style="font-size:17px;margin-bottom:8px">🧾 အပြုအမူ မှတ်တမ်း</h2>' +
+    '<div id="detailEvents"></div>';
+  $('detailBody').querySelector('img').src = avatarSrc(p);
+  renderEvents(data.events, $('detailEvents'));
+  if (!keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('backBtn').addEventListener('click', () => {
+  detailPlayerId = null;
+  $('detailSection').classList.add('hidden');
+  $('overviewGrid').classList.remove('hidden');
+});
+$('searchInput').addEventListener('input', renderPlayers);
+$('refreshBtn').addEventListener('click', () => loadAll().catch(() => {}));
+$('logoutBtn').addEventListener('click', () => showLogin(''));
+setInterval(() => {
+  if (token && !$('panel').classList.contains('hidden')) loadAll().catch(() => {});
+}, 20000);
+
+// OTP login (same flow as the game).
+let loginEmail = '';
+function loginMsg(text, ok) {
+  $('loginMsg').textContent = text;
+  $('loginMsg').style.color = ok ? '#7ed957' : '#ff9a8a';
+}
+$('sendCodeBtn').addEventListener('click', async () => {
+  loginEmail = $('emailInput').value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail)) {
+    loginMsg('Gmail လိပ်စာ မှန်မှန်ထည့်ပါ။'); return;
+  }
+  $('sendCodeBtn').disabled = true;
+  try {
+    const res = await fetch('/api/auth/request-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: loginEmail }),
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      loginMsg(data.error === 'too_soon' ? 'ခဏစောင့်ပြီးမှ ထပ်ပို့ပါ။' : 'ကုဒ်ပို့လို့ မရဘူး။');
+      return;
+    }
+    $('emailStep').classList.add('hidden');
+    $('codeStep').classList.remove('hidden');
+    loginMsg(data.devMode ? 'DEV mode: ကုဒ်ကို server console မှာ ကြည့်ပါ။' : 'ကုဒ်ပို့ပြီးပြီ။ Gmail ထဲ ကြည့်ပါ။', true);
+    $('codeInput').focus();
+  } catch {
+    loginMsg('ချိတ်ဆက်မှု မရဘူး။');
+  } finally {
+    $('sendCodeBtn').disabled = false;
+  }
+});
+async function verify() {
+  const code = $('codeInput').value.trim();
+  if (code.length !== 6) { loginMsg('ကုဒ် ၆ လုံး ထည့်ပါ။'); return; }
+  $('verifyBtn').disabled = true;
+  try {
+    const res = await fetch('/api/auth/verify-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: loginEmail, code }),
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      loginMsg(data.error === 'wrong_code' ? 'ကုဒ် မှားနေတယ်။' : 'ကုဒ် သက်တမ်းကုန်သွားပြီ။ အသစ်တောင်းပါ။');
+      return;
+    }
+    token = data.token;
+    localStorage.setItem('sm_admin_token', token);
+    await loadAll();
+  } catch {
+    loginMsg('ချိတ်ဆက်မှု မရဘူး။');
+  } finally {
+    $('verifyBtn').disabled = false;
+  }
+}
+$('verifyBtn').addEventListener('click', verify);
+$('codeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') verify(); });
+
+if (token) {
+  loadAll().catch(() => showLogin(''));
+} else {
+  showLogin('');
+}
+</script>
+</body>
+</html>

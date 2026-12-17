@@ -1,0 +1,27 @@
+services:
+  game:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      DATA_DIR: /app/data
+      # Comma-separated admin Gmail addresses for /admin
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      # OTP email (Gmail App Password). Leave empty for dev mode
+      # (OTP codes are printed to the server log).
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      # Optional tuning
+      DAY_LENGTH_SEC: ${DAY_LENGTH_SEC:-600}
+      CLOCK_START_HOUR: ${CLOCK_START_HOUR:-8}
+      ENEMY_DAMAGE: ${ENEMY_DAMAGE:-7}
+    volumes:
+      - game-data:/app/data
+
+volumes:
+  game-data:

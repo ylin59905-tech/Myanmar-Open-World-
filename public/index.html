@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ရွှေမြန်မာ — Open World</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="damageFlash"></div>
+
+<!-- Login -->
+<div id="loginScreen">
+  <div class="loginCard">
+    <div class="loginTitle">🛕 ရွှေမြန်မာ</div>
+    <div class="loginSub">ဥပဒေမရှိတဲ့မြို့ — မင်းဘာလုပ်မလဲ။<br>အကောင့်ဝင်ပြီး တန်းဆော့လို့ရပြီ။</div>
+    <div id="emailStep">
+      <label>Gmail လိပ်စာ</label>
+      <input id="emailInput" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com">
+      <button id="sendOtpBtn" class="primaryBtn">OTP ကုဒ် ပို့ပါ</button>
+    </div>
+    <div id="otpStep" class="hidden">
+      <label>OTP ကုဒ် ၆ လုံး</label>
+      <input id="otpInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------">
+      <button id="verifyOtpBtn" class="primaryBtn">ဝင်မယ်</button>
+      <button id="backBtn" class="ghostBtn">Email ပြန်ပြောင်းမယ်</button>
+    </div>
+    <div id="loginMsg"></div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <button id="profileTab" title="Profile">
+    <img id="profileAvatar" alt="">
+    <span id="profileMeta">
+      <span id="profileName">—</span>
+      <span id="profileSub">Lv 1 · 0 ကျပ်</span>
+    </span>
+  </button>
+
+  <div id="bars">
+    <div class="barRow"><span>❤️</span><div class="bar"><div id="healthFill"></div></div></div>
+    <div class="barRow"><span>🍚</span><div class="bar"><div id="hungerFill"></div></div></div>
+  </div>
+
+  <div id="clockBox"><span id="clockIcon">☀️</span> <span id="clockText">Day 1 · 08:00</span> · <span id="onlineText">👥 1</span></div>
+  <canvas id="minimap" width="150" height="150"></canvas>
+  <div id="feed"></div>
+  <div id="toast" class="hidden"></div>
+
+  <div id="foodBar"></div>
+
+  <div id="joystick"><div id="joystickKnob"></div></div>
+
+  <div id="actionBtns">
+    <button id="interactBtn" class="actionBtn hidden">🛒</button>
+    <button id="chatBtn" class="actionBtn">💬</button>
+    <button id="runBtn" class="actionBtn">🏃</button>
+    <button id="jumpBtn" class="actionBtn">⬆️</button>
+    <button id="attackBtn" class="actionBtn big">⚔️</button>
+  </div>
+
+  <div id="chatPanel" class="hidden">
+    <div id="chatMessages"></div>
+    <div id="chatInputRow">
+      <input id="chatInput" type="text" maxlength="200" placeholder="စကားပြောပါ…">
+      <button id="chatSendBtn">ပို့</button>
+    </div>
+  </div>
+</div>
+
+<!-- Profile panel -->
+<div id="profilePanel" class="panel hidden">
+  <div class="panelCard">
+    <div class="panelHead"><span>Profile</span><button class="closeBtn" data-close="profilePanel">✕</button></div>
+    <img id="profileBigAvatar" alt="">
+    <label>နာမည်</label>
+    <input id="nameInput" type="text" maxlength="24">
+    <label>Profile ပုံ</label>
+    <input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp">
+    <div id="profileStats"></div>
+    <button id="saveProfileBtn" class="primaryBtn">သိမ်းမယ်</button>
+    <button id="logoutBtn" class="ghostBtn">အကောင့်ထွက်မယ်</button>
+    <div id="profileMsg"></div>
+  </div>
+</div>
+
+<!-- Shop panel -->
+<div id="shopPanel" class="panel hidden">
+  <div class="panelCard">
+    <div class="panelHead"><span id="shopTitle">ဆိုင်</span><button class="closeBtn" data-close="shopPanel">✕</button></div>
+    <div id="shopCurrency"></div>
+    <div id="shopItems"></div>
+    <div id="shopMsg"></div>
+  </div>
+</div>
+
+<!-- Trade panel -->
+<div id="tradePanel" class="panel hidden">
+  <div class="panelCard">
+    <div class="panelHead"><span>အနီးကလူတွေ</span><button class="closeBtn" data-close="tradePanel">✕</button></div>
+    <div id="tradeList"></div>
+    <div id="tradeMsg"></div>
+  </div>
+</div>
+
+<div id="deathOverlay" class="hidden">
+  <div id="deathText">💀 သေသွားပြီ</div>
+  <div id="deathSub"></div>
+</div>
+
+<div id="loading" class="hidden">မြို့ကို ဆောက်နေပါတယ်…</div>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>

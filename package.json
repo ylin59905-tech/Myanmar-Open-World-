@@ -1,0 +1,1 @@
+{"dependencies":{"ws":"^8.17.0"},"description":"«ရွှေမြန်မာ» — Myanmar multiplayer open-world game website (Gmail OTP accounts, one shared world, day/night survival levels)","engines":{"node":">=18"},"main":"server.js","name":"shwe-myanmar-open-world","private":true,"scripts":{"start":"node server.js"},"type":"commonjs","version":"1.0.0"}
