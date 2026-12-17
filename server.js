@@ -31,7 +31,7 @@ const SMTP = {
 };
 const SMTP_CONFIGURED = Boolean(SMTP.host && SMTP.user && SMTP.pass);
 const WORLD_BOUND = 235;
-const SPAWN = { x: 0, y: 0, z: 26 };
+const SPAWN = { x: 0, y: 0, z: 44 };
 // Shop positions must match the client world layout (public/game.js).
 const SHOPS = {
   weapon: { x: 20, z: -30, radius: 9 },

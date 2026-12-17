@@ -137,7 +137,10 @@ const beacons = []; // {minX,maxX,minZ,maxZ}
 function addCollider(cx, cz, w, d) {
   colliders.push({ minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2 });
 }
-const mat = (color, opts = {}) => new THREE.MeshLambertMaterial({ color, ...opts });
+const mat = (color, opts = {}) => {
+  const { cast, ry, seg, parent, material, ...rest } = opts;
+  return new THREE.MeshLambertMaterial({ color, ...rest });
+};
 function box(w, h, d, color, x = 0, y = 0, z = 0, opts = {}) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), opts.material || mat(color, opts));
   mesh.position.set(x, y, z);
